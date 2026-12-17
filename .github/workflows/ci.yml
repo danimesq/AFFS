@@ -18,11 +18,33 @@ jobs:
     name: Format, lint and tests
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-        with:
-          # Fetch the named branch explicitly. The initial API-created commit
-          # SHA was not fetchable by the runner, even though the branch ref exists.
-          ref: ${{ github.head_ref || github.ref }}
+      # actions/checkout initializes SHA-1 repositories. AFFS uses Git's
+      # SHA-256 object format, so initialize and fetch it explicitly.
+      - name: Checkout SHA-256 repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_HEAD_REF: ${{ github.head_ref }}
+          PUSH_REF: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+
+          branch="${PR_HEAD_REF:-$PUSH_REF}"
+          if [[ -z "$branch" ]]; then
+            echo "::error::Could not determine the branch to check out."
+            exit 1
+          fi
+
+          git init --object-format=sha256
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+
+          auth_header="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          git -c "http.extraheader=AUTHORIZATION: basic ${auth_header}" fetch \
+            --no-tags --depth=1 origin \
+            "+refs/heads/${branch}:refs/remotes/origin/${branch}"
+
+          git checkout --detach "refs/remotes/origin/${branch}"
+          git rev-parse --show-object-format
+          git rev-parse HEAD
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt, clippy
