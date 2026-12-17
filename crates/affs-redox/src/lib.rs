@@ -22,15 +22,12 @@ pub struct HandleRegistry {
 }
 
 impl HandleRegistry {
-    pub fn insert(
-        &mut self,
-        client_token: u64,
-        provider_handle: HandleId,
-    ) -> Result<(), Error> {
+    pub fn insert(&mut self, client_token: u64, provider_handle: HandleId) -> Result<(), Error> {
         if self.client_to_provider.contains_key(&client_token) {
             return Err(Error::AlreadyExists);
         }
-        self.client_to_provider.insert(client_token, provider_handle);
+        self.client_to_provider
+            .insert(client_token, provider_handle);
         Ok(())
     }
 
