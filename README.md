@@ -36,6 +36,8 @@ This repository records vision, decisions, proposals, architecture, research tas
 | [Compatibility and optical media](docs/COMPATIBILITY-AND-OPTICAL.md) | POSIX, NTFS, exFAT, UDF and Blu-ray |
 | [Runix integration](docs/RUNIX-INTEGRATION.md) | IPC and kernel-native operation |
 | [Reliability and testing](docs/RELIABILITY-SECURITY-TESTING.md) | Invariants, fault injection and security |
+| [Origin and discussion history](docs/ORIGIN-AND-DISCUSSION.md) | Timeline and ideas captured from the originating conversation |
+| [RedoxFS claim audit](research/REDOXFS-CLAIMS-TO-VERIFY.md) | User-provided claims to verify, not accepted facts |
 | [Reference corpus](research/REFERENCE-CORPUS.md) | Upstream systems to study |
 | [Research method](research/RESEARCH-METHOD.md) | Evidence and comparison standards |
 | [Agent playbook](agents/OPERATING-MODEL.md) | Roles, boundaries and review |
@@ -46,6 +48,7 @@ This repository records vision, decisions, proposals, architecture, research tas
 | [Initial invariants](spec/INVARIANTS.md) | Properties to formalize and test |
 | [Terminology](governance/TERMINOLOGY.md) | Shared vocabulary |
 | [Roadmap](ROADMAP.md) | Phased path |
+| [Agent instructions](AGENTS.md) | Mandatory repository workflow for coding agents |
 
 ## 🌈 Name history
 
