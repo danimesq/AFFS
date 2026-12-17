@@ -1,14 +1,14 @@
 # 🌈 AFFS — Adaptive Future-proof FileSystem
 
-AFFS is a proposed Rust filesystem built around **adaptive capabilities**: one logical filesystem, multiple optional features and multiple physical storage strategies. It will learn from ext4, NTFS, UFS, UDF, Btrfs, ZFS, F2FS, exFAT and other systems without becoming a clone of any one of them.
+AFFS is a proposed Rust filesystem built around **adaptive capabilities**: one logical filesystem, optional features and multiple physical storage strategies. It studies ext4, NTFS, UFS, UDF, Btrfs, ZFS, F2FS, exFAT, RedoxFS and other systems without becoming a clone of any one of them.
 
 > **One logical filesystem. Multiple storage strategies. Capabilities, not compulsory complexity.**
 
-AFFS is intended to integrate with Runix through both a userspace service over IPC and a kernel-native path, while preserving one logical filesystem contract.
+**Initial platform target: RedoxOS.** AFFS is intended to begin as a userspace Scheme service, with a platform-independent core and a Redox-specific adapter. The first integration spike should use an in-memory storage backend. It must not begin with an unreviewed on-disk format or real user data.
 
 ## 🌈 Status
 
-**Foundational documentation and research stage. No implementation or on-disk format is frozen.**
+**Foundational documentation and research stage. No filesystem implementation or on-disk format is frozen.**
 
 This repository records vision, decisions, proposals, architecture, research tasks, agent workflow and open questions. Documents distinguish **decisions**, **proposals**, **open questions** and **evidence-backed research findings**. Diagrams, pseudocode, crate names and sample configurations are illustrative, not an ABI or implemented format.
 
@@ -21,7 +21,8 @@ This repository records vision, decisions, proposals, architecture, research tas
 - Device/media capabilities are discovered rather than assumed.
 - Desktop, flash/removable and optical/archive workloads are research targets.
 - Optical support distinguishes AFFS-native, genuine UDF-interoperable and UDF-export modes.
-- The same AFFS semantics should be exposed through Runix IPC or kernel-native integration.
+- The first platform adapter is RedoxOS userspace Scheme; the core must not depend on Redox-specific APIs.
+- Linux userspace/FUSE may become a later development or compatibility adapter. Runix is only a possible future target, not an initial dependency.
 - Existing filesystems are research references, not code to copy.
 
 ## 🌈 Documentation map
@@ -31,12 +32,14 @@ This repository records vision, decisions, proposals, architecture, research tas
 | [Project charter](docs/PROJECT-CHARTER.md) | Vision, scope, goals and non-goals |
 | [Design principles](docs/DESIGN-PRINCIPLES.md) | Normative principles |
 | [Architecture](docs/ARCHITECTURE.md) | Logical model, storage layers and adapters |
+| [Redox integration](docs/REDOX-INTEGRATION.md) | First platform adapter and staged prototype |
 | [Capabilities and profiles](docs/CAPABILITIES-AND-PROFILES.md) | Optional features and adaptive strategies |
 | [Retention and recovery](docs/RETENTION-AND-RECOVERY.md) | Deleted data, reclamation and restoration |
 | [Compatibility and optical media](docs/COMPATIBILITY-AND-OPTICAL.md) | POSIX, NTFS, exFAT, UDF and Blu-ray |
-| [Runix integration](docs/RUNIX-INTEGRATION.md) | IPC and kernel-native operation |
+| [Possible future Runix integration](docs/RUNIX-INTEGRATION.md) | Historical direction, not the current target |
 | [Reliability and testing](docs/RELIABILITY-SECURITY-TESTING.md) | Invariants, fault injection and security |
 | [Origin and discussion history](docs/ORIGIN-AND-DISCUSSION.md) | Timeline and ideas captured from the originating conversation |
+| [Redox platform/Scheme audit](research/REDOX-PLATFORM-SCHEME-AUDIT.md) | Pinned source findings and integration risks |
 | [RedoxFS claim audit](research/REDOXFS-CLAIMS-TO-VERIFY.md) | User-provided claims to verify, not accepted facts |
 | [Reference corpus](research/REFERENCE-CORPUS.md) | Upstream systems to study |
 | [Research method](research/RESEARCH-METHOD.md) | Evidence and comparison standards |
@@ -68,6 +71,8 @@ Naming caveat: AFFS is historically used for the Amiga Fast File System. This re
 8. Reference code is not copied without explicit license/provenance review.
 9. Correctness, crash consistency and recovery precede performance claims.
 10. Agents may not silently resolve open architecture questions.
+11. Redox Scheme is an adapter boundary, not part of the filesystem's logical core.
+12. Every storage backend must expose an explicit persistence/flush contract; returning from a write is not automatically proof of durable media state.
 
 ## 🌈 Repository state
 
