@@ -178,7 +178,15 @@ impl MemFs {
     }
 
     pub fn close(&mut self, handle: HandleId) -> Result<(), Error> {
-        self.handles.remove(&handle).map(|_| ()).ok_or(Error::InvalidHandle)
+        let open = self.handles.remove(&handle).ok_or(Error::InvalidHandle)?;
+        // POSIX-like lifetime: an unlinked file remains alive while any handle references it.
+        let still_open = self.handles.values().any(|entry| entry.node == open.node);
+        let unlinked = self.nodes.get(&open.node)
+            .is_some_and(|node| node.metadata.links == 0);
+        if unlinked && !still_open {
+            self.nodes.remove(&open.node);
+        }
+        Ok(())
     }
 
     pub fn unlink(&mut self, parent: NodeId, name: &str, credentials: Credentials) -> Result<(), Error> {
