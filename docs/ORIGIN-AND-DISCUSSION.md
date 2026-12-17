@@ -54,15 +54,15 @@ Three concepts must remain distinct:
 
 The BSD UDF implementation was called out as a potentially fuller write-capable reference. That claim must be verified operation-by-operation in source and tests.
 
-## 🌈 2026-08-27 — Runix integration
+## 🌈 2026-08-27 — Historical Runix integration direction
 
-The AFFS philosophy was recognized as a natural extension of the Runix kernel project's adaptive-capabilities philosophy.
+The AFFS philosophy was recognized as conceptually related to the Runix kernel project's adaptive-capabilities philosophy.
 
-Two execution modes were identified:
+Two execution modes were initially identified:
 - AFFS as a userspace filesystem service reached through Runix IPC;
 - AFFS integrated directly through a Runix kernel-native path.
 
-The intended architecture is one logical filesystem/on-disk contract with separate platform adapters, subject to real Runix VFS, IPC, block I/O, memory and kernel-Rust contracts.
+This was an early proposal, not a dependency or implemented target. It was superseded on 2026-12-17 by the RedoxOS-first platform decision.
 
 ## 🌈 2026-08-27 — Agent research team
 
@@ -88,6 +88,22 @@ The foundational principle is that agents must receive explicit, testable contra
 ## 🌈 2026-12-17 — Repository created
 
 The public repository was created at https://github.com/danimesq/AFFS. This documentation set records the conversation's design intent and separates chosen directions from proposals and unresolved questions.
+
+## 🌈 2026-12-17 — RedoxOS becomes the first platform
+
+The platform direction changed. AFFS should begin in the RedoxOS ecosystem rather than wait for Runix, which is not an available initial target.
+
+The chosen sequence is:
+- preserve an independent AFFS core;
+- build the first platform adapter as a Redox userspace Scheme service;
+- test it first with an in-memory backend;
+- validate Scheme handles, caller identity, permissions, descriptor transfer, close/detach and request lifecycle;
+- add host-image and actual Redox storage backends only after the storage and durability contracts are understood;
+- use Redox QEMU for reproducible integration testing.
+
+Linux/FUSE is a later candidate. Runix remains a possible future adapter only if real source and contracts become available.
+
+The same day's source audit recorded pinned Redox kernel, Book, build-system and RedoxFS revisions in research/REDOX-PLATFORM-SCHEME-AUDIT.md. It also identified an important storage-design lesson: the inspected RedoxFS Disk trait does not expose an explicit flush operation, so AFFS must define its own persistence contract rather than copy that interface uncritically.
 
 ## 🌈 Preserved architectural north star
 
