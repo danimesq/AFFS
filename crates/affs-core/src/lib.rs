@@ -237,12 +237,7 @@ impl MemFs {
     }
 
     pub fn metadata(&self, id: NodeId) -> Result<Metadata, Error> {
-        Ok(self
-            .nodes
-            .get(&id)
-            .ok_or(Error::NotFound)?
-            .metadata
-            .clone())
+        Ok(self.nodes.get(&id).ok_or(Error::NotFound)?.metadata.clone())
     }
 
     pub fn open(
@@ -279,12 +274,7 @@ impl MemFs {
         Ok(id)
     }
 
-    pub fn read(
-        &self,
-        handle: HandleId,
-        offset: usize,
-        output: &mut [u8],
-    ) -> Result<usize, Error> {
+    pub fn read(&self, handle: HandleId, offset: usize, output: &mut [u8]) -> Result<usize, Error> {
         let open = self.handles.get(&handle).ok_or(Error::InvalidHandle)?;
         if !open.readable {
             return Err(Error::PermissionDenied);
@@ -301,12 +291,7 @@ impl MemFs {
         Ok(count)
     }
 
-    pub fn write(
-        &mut self,
-        handle: HandleId,
-        offset: usize,
-        input: &[u8],
-    ) -> Result<usize, Error> {
+    pub fn write(&mut self, handle: HandleId, offset: usize, input: &[u8]) -> Result<usize, Error> {
         let open = *self.handles.get(&handle).ok_or(Error::InvalidHandle)?;
         if !open.writable {
             return Err(Error::PermissionDenied);
@@ -442,10 +427,7 @@ mod tests {
         assert_eq!(fs.read(handle, 0, &mut bytes).unwrap(), 4);
         assert_eq!(&bytes[..4], b"affs");
         fs.close(handle).unwrap();
-        assert_eq!(
-            fs.read(handle, 0, &mut bytes),
-            Err(Error::InvalidHandle)
-        );
+        assert_eq!(fs.read(handle, 0, &mut bytes), Err(Error::InvalidHandle));
     }
 
     #[test]
