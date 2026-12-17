@@ -19,6 +19,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          # Fetch the named branch explicitly. The initial API-created commit
+          # SHA was not fetchable by the runner, even though the branch ref exists.
+          ref: ${{ github.head_ref || github.ref }}
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt, clippy
