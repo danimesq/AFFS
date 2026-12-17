@@ -60,8 +60,6 @@ impl std::error::Error for Error {}
 #[derive(Clone)]
 struct Node {
     metadata: Metadata,
-    parent: Option<NodeId>,
-    name: String,
     children: BTreeMap<String, NodeId>,
     data: Vec<u8>,
 }
@@ -86,7 +84,7 @@ impl MemFs {
         let root = Node {
             metadata: Metadata { id: 1, kind: NodeKind::Directory, uid: 0, gid: 0,
                 permissions: Permissions::new(0o7, 0o5, 0o5), links: 1 },
-            parent: None, name: String::new(), children: BTreeMap::new(), data: Vec::new(),
+            children: BTreeMap::new(), data: Vec::new(),
         };
         Self { nodes: BTreeMap::from([(1, root)]), handles: BTreeMap::new(),
             next_node: 2, next_handle: 1 }
@@ -125,8 +123,7 @@ impl MemFs {
         let id = self.next_node;
         self.next_node = self.next_node.checked_add(1).ok_or(Error::HandleExhausted)?;
         let node = Node { metadata: Metadata { id, kind, uid: credentials.uid, gid: credentials.gid,
-            permissions, links: 1 }, parent: Some(parent), name: name.to_owned(),
-            children: BTreeMap::new(), data: Vec::new() };
+            permissions, links: 1 }, children: BTreeMap::new(), data: Vec::new() };
         self.nodes.insert(id, node);
         self.nodes.get_mut(&parent).ok_or(Error::NotFound)?.children.insert(name.to_owned(), id);
         Ok(id)
@@ -221,8 +218,6 @@ impl MemFs {
         dir.children.remove(old);
         dir.children.insert(new.to_owned(), id);
         let node = self.nodes.get_mut(&id).ok_or(Error::NotFound)?;
-        node.name = new.to_owned();
-        node.parent = Some(parent);
         Ok(())
     }
 
@@ -255,10 +250,10 @@ mod tests {
     #[test]
     fn permissions_are_checked_at_open_and_directory_mutation() {
         let mut fs = MemFs::new();
-        let dir = fs.create_dir(1, "private", ALICE, Permissions::new(0o7, 0, 0)).unwrap();
+        let dir = fs.create_dir(1, "private", ROOT, Permissions::new(0o7, 0, 0)).unwrap();
         assert_eq!(fs.create_file(dir, "denied", BOB, Permissions::new(0o6, 0, 0)),
                    Err(Error::PermissionDenied));
-        let file = fs.create_file(1, "secret", ALICE, Permissions::new(0o6, 0, 0)).unwrap();
+        let file = fs.create_file(1, "secret", ROOT, Permissions::new(0o6, 0, 0)).unwrap();
         assert_eq!(fs.open(file, BOB, true, false), Err(Error::PermissionDenied));
     }
 
