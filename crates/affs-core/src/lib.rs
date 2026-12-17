@@ -404,7 +404,6 @@ impl MemFs {
         let dir = self.nodes.get_mut(&parent).ok_or(Error::NotFound)?;
         dir.children.remove(old);
         dir.children.insert(new.to_owned(), id);
-        self.nodes.get_mut(&id).ok_or(Error::NotFound)?;
         Ok(())
     }
 
