@@ -1,0 +1,59 @@
+name: AFFS Rust CI
+
+on:
+  push:
+    branches: [main, "feat/**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: affs-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Format, lint and tests
+    runs-on: ubuntu-latest
+    steps:
+      # actions/checkout initializes SHA-1 repositories. AFFS uses Git's
+      # SHA-256 object format, so initialize and fetch it explicitly.
+      - name: Checkout SHA-256 repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_HEAD_REF: ${{ github.head_ref }}
+          PUSH_REF: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+
+          branch="${PR_HEAD_REF:-$PUSH_REF}"
+          if [[ -z "$branch" ]]; then
+            echo "::error::Could not determine the branch to check out."
+            exit 1
+          fi
+
+          git init --object-format=sha256
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+
+          auth_header="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          git -c "http.extraheader=AUTHORIZATION: basic ${auth_header}" fetch \
+            --no-tags --depth=1 origin \
+            "+refs/heads/${branch}:refs/remotes/origin/${branch}"
+
+          git checkout --detach "refs/remotes/origin/${branch}"
+          git rev-parse --show-object-format
+          git rev-parse HEAD
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+      - name: Check formatting
+        run: cargo fmt --all -- --check
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
+      - name: Tests
+        run: cargo test --workspace --all-targets
+      - name: Build
+        run: cargo build --workspace --all-targets

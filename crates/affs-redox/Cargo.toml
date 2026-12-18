@@ -1,0 +1,13 @@
+[package]
+name = "affs-redox"
+version = "0.1.0"
+description = "Redox Scheme adapter boundary and lifecycle model for AFFS"
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+affs-core = { path = "../affs-core" }
+
+[lints]
+workspace = true
